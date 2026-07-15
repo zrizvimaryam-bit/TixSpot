@@ -1,0 +1,211 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 11 11 20;
+  --ink-elevated: 20 20 31;
+  --ink-card: 27 27 41;
+  --ink-line: 255 255 255;
+    --ticket-surface: 27 27 41;
+    --ticket-punch: 11 11 20;
+    --scrollbar-track: 11 11 20;
+    --scrollbar-thumb: 42 42 61;
+    --scrollbar-thumb-hover: 58 58 82;
+  --marquee-gold: 255 200 87;
+  --marquee-gold-dim: 138 106 46;
+  --neon-crimson: 255 59 92;
+  --neon-crimson-dim: 122 36 54;
+  --stub-teal: 51 224 199;
+  --paper: 245 243 238;
+  --paper-muted: 150 148 168;
+}
+
+html[data-theme='light'] {
+  --ink: 247 244 239;
+  --ink-elevated: 255 255 255;
+  --ink-card: 245 240 230;
+  --ink-line: 18 18 28;
+    --ticket-surface: 255 255 255;
+    --ticket-punch: 247 244 239;
+    --scrollbar-track: 247 244 239;
+    --scrollbar-thumb: 197 192 181;
+    --scrollbar-thumb-hover: 158 151 139;
+  --paper: 16 16 24;
+  --paper-muted: 96 94 112;
+  --marquee-gold-dim: 165 121 27;
+  --neon-crimson-dim: 176 54 77;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink text-paper font-body antialiased;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+html[data-theme='light'] body {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+}
+
+::selection {
+  background: #ffc857;
+  color: #0b0b14;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0b14;
+    background: rgb(var(--scrollbar-track));
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a3d;
+    background: rgb(var(--scrollbar-thumb));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a52;
+    background: rgb(var(--scrollbar-thumb-hover));
+}
+
+:focus-visible {
+  outline: 2px solid #ffc857;
+  outline-offset: 2px;
+}
+
+h1, h2, h3, .display {
+  @apply font-display tracking-wide;
+}
+
+/* ---- Ticket stub signature component ----
+   A card shaped like a real cinema ticket: rounded rect body with two
+   circular "punch" notches on the left/right edge and a dashed
+   perforation line separating the poster from the details. */
+.ticket {
+  position: relative;
+    background: rgb(var(--ticket-surface));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: visible;
+}
+
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  background: rgb(var(--ticket-punch));
+  border-radius: 999px;
+  z-index: 2;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.ticket::before {
+  left: -7px;
+}
+.ticket::after {
+  right: -7px;
+}
+
+.perforation {
+  position: relative;
+  border-top: 2px dashed rgba(255, 255, 255, 0.14);
+}
+
+.perforation::before,
+.perforation::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  background: rgb(var(--ticket-punch));
+  border-radius: 999px;
+}
+.perforation::before {
+  left: -8px;
+}
+.perforation::after {
+  right: -8px;
+}
+
+.marquee-track {
+  animation: marquee 28s linear infinite;
+}
+
+.chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-paper/80;
+}
+
+.seat {
+  @apply flex h-7 w-7 items-center justify-center rounded-t-md rounded-b-sm text-[10px] font-mono transition-all duration-150 sm:h-8 sm:w-8;
+}
+
+/* Netflix-style carousel: horizontally scrollable, no visible scrollbar */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Hero ambient effects ----
+   Radial glow that drifts with the cursor, and a handful of slow,
+   low-opacity particles. Both are purely decorative (aria-hidden) and
+   animate transform/opacity only, so they stay cheap and off the JS
+   thread wherever possible. */
+.hero-glow {
+  position: absolute;
+  top: 8%;
+  right: 6%;
+  width: 42vw;
+  height: 42vw;
+  max-width: 560px;
+  max-height: 560px;
+  background: radial-gradient(circle, rgba(255, 200, 87, 0.16) 0%, rgba(255, 200, 87, 0) 70%);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.hero-particle {
+  position: absolute;
+  border-radius: 999px;
+  background: #ffc857;
+  opacity: 0.16;
+  will-change: transform, opacity;
+  animation-name: particle-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes particle-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.06;
+  }
+  50% {
+    transform: translate3d(6px, -20px, 0);
+    opacity: 0.22;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-particle {
+    animation: none !important;
+    opacity: 0.1;
+  }
+}
